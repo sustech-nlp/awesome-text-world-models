@@ -1,315 +1,266 @@
-# Awesome Text World Models for LLM-based Agents
+# Awesome Language World Models for LLM-Based Agents
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![arXiv](https://img.shields.io/badge/arXiv-Survey-b31b1b.svg)](https://arxiv.org/abs/2606.09032)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/pulls)
+[![IEEE TSMC](https://img.shields.io/badge/IEEE_TSMC-2026-00629B)](https://ieeexplore.ieee.org/document/11834708)
+[![arXiv](https://img.shields.io/badge/arXiv-2606.09032-B31B1B)](https://arxiv.org/abs/2606.09032)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/sustech-nlp/awesome-text-world-models/pulls)
 
-A curated list of papers on **Text World Models (TWMs)** for LLM-based agents — transition models over *textual* states that, given a state and a candidate action, predict the resulting webpage, terminal output, API response, or user reply, thereby supporting planning, efficient learning, and principled evaluation.
+What will an agent observe if it clicks a button, runs a command, or calls a tool? **Language world models (LWMs)** use natural or formal language to predict the consequences of actions. They can also work with multimodal observations such as screenshots.
 
-This list accompanies our survey ***[Bridging the Agent-World Gap: Text World Models for LLM-based Agents]()*** and is organized around the agent lifecycle: **Building → Training-Time → Inference-Time → Evaluation**.
+This collection accompanies [**Bridging the Agent-World Gap: A Survey of Language World Models for LLM-Based Agents**](https://doi.org/10.1109/TSMC.2026.3756266), published in *IEEE Transactions on Systems, Man, and Cybernetics: Systems*.
 
-<p align="center">
-  <img src="assets/timeline.png" width="95%" alt="Timeline of text world model research">
-</p>
+**94 papers** · Updated December 2026 · [Browse by topic](#browse-by-topic) · [Citation](#citation) · [Contribute](#contributing)
 
-🤗 **Contributions are welcome!** If a paper or repository is missing, incorrect, or has been updated, please open an issue or pull request.
+![Timeline of language world models for agents](assets/timeline.png)
 
-📫 **Contact us via emails:**  `liyixia@me.com`
+## News
 
-📃**Please cite our paper** if you find our survey or repository helpful!
+* **December 2026** · The survey is available on [IEEE Xplore](https://ieeexplore.ieee.org/document/11834708). We updated the figures, paper titles, and publication links.
+* **June 2026** · We released the [first preprint](https://arxiv.org/abs/2606.09032v1).
 
-```bibtex
-@misc{li2026textworldmodels,
-      title={Bridging the Agent-World Gap: Text World Models for LLM-based Agents},
-      author={Yixia Li and Hongru Wang and Peng Lai and Zhiwen Ruan and He Zhu and Youxin Zhu and Ganlong Zhao and Minda Hu and Yun Chen and Sibei Yang and Peng Li and Jeff Z. Pan and Jia Pan and Guanhua Chen and Yang Liu and Guanbin Li},
-      year={2026},
-      eprint={2606.09032},
-      archivePrefix={arXiv},
-      primaryClass={cs.CL},
-      url={https://arxiv.org/abs/2606.09032},
-}
-```
+## Browse by topic
 
----
+The section numbers follow the survey. A paper can appear under more than one topic. For example, *From Word to World* studies how to train a simulator, use it to generate experience, check proposed actions, and evaluate its predictions.
 
-## 📰 News
+![How construction, training, inference, and evaluation fit together](assets/lifecycle.png)
 
-- **[2026/06]** 🎉 Our survey paper is now available on arXiv: [Bridging the Agent-World Gap: Text World Models for LLM-based Agents](https://arxiv.org/abs/2606.09032)!
+| Research question | Topics |
+| --- | --- |
+| How can an agent learn environment dynamics? | [Learning](#31-learning-based-construction) · [Prompting](#32-prompt-based-construction) · [Executable models](#33-programmatic-construction) |
+| How can simulations help train an agent? | [Internalization](#41-internalizing-world-models-into-agent-parameters) · [Training environments](#42-world-models-as-training-environments) · [User simulation](#43-user-simulation-for-agent-training) |
+| How can an agent use predictions before acting? | [Shallow lookahead](#51-shallow-lookahead) · [Tree search](#52-deep-tree-search) · [Verification](#53-world-models-as-verifiers) |
+| How reliable is a simulator? | [Model quality](#61-evaluating-world-models) · [Evaluation environments](#62-world-models-as-evaluation-environments) · [Simulator validity](#63-simulator-validity) |
 
----
+## 3. Building Language World Models
 
-## 🗺️ Overview
-
-**The text world model lifecycle.** A world model $\mathcal{M}$ is first **constructed** via learning, prompting, or code generation; then used to **train** agents through synthetic rollouts and **guide** them via lookahead at inference time; and finally **evaluated** for fidelity and utility.
-
-<p align="center">
-  <img src="assets/lifecycle.png" width="95%" alt="Text World Model lifecycle overview">
-</p>
-
----
-
-## 📑 Table of Contents
-
-- [🏗️ 3. Building Text World Models](#-3-building-text-world-models)
-  - [3.1 Learning-Based Construction](#31-learning-based-construction)
-  - [3.2 Prompt-Based Construction](#32-prompt-based-construction)
-  - [3.3 Programmatic Construction (Code as World Model)](#33-programmatic-construction-code-as-world-model)
-- [🎓 4. Training-Time World Models](#-4-training-time-world-models)
-  - [4.1 Internalizing World Models into Agent Parameters](#41-internalizing-world-models-into-agent-parameters)
-  - [4.2 World Models as Training Environments](#42-world-models-as-training-environments)
-  - [4.3 User Simulation for Agent Training](#43-user-simulation-for-agent-training)
-- [🔮 5. Inference-Time World Models](#-5-inference-time-world-models)
-  - [5.1 World Model as Simulator: Shallow Lookahead](#51-world-model-as-simulator-shallow-lookahead)
-  - [5.2 World Model as Simulator: Deep Tree Search](#52-world-model-as-simulator-deep-tree-search)
-  - [5.3 World Model as Verifier](#53-world-model-as-verifier)
-- [📊 6. Evaluation](#-6-evaluation)
-  - [6.1 Evaluating World Models Themselves](#61-evaluating-world-models-themselves)
-  - [6.2 Benchmark Design (WM as Evaluation Environment)](#62-benchmark-design-wm-as-evaluation-environment)
-  - [6.3 Simulator Validity](#63-simulator-validity)
-
-
-<p align="center">
-  <img src="assets/mindmap.png" width="78%" alt="Taxonomy of text world model research">
-</p>
-
----
-
-## 🏗️ 3. Building Text World Models
-
-How a text world model is constructed: by *learning* (fine-tuning an LLM into a WM), by *prompting* (eliciting dynamics from a frozen LLM), or by *programmatic synthesis* (generating executable code as the WM).
-
-<p align="center">
-  <img src="assets/build-pipeline-v2.png" width="85%" alt="Three paradigms for building text world models">
-</p>
+![Learning, prompting, and programmatic construction](assets/build-pipeline-v2.png)
 
 ### 3.1 Learning-Based Construction
 
-Fine-tuning a base LLM into a world model via supervised learning on $\langle s, a, s' \rangle$ trajectories or reinforcement learning.
+Learn a transition model from trajectories or feedback on predicted outcomes.
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Making Large Language Models into World Models with Precondition and Effect Knowledge** | 2025 | COLING 2025 | [Paper](https://aclanthology.org/2025.coling-main.503/) | - |
-| **From Word to World: Can Large Language Models be Implicit Text-based World Models?** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2512.18832) | [Code](https://github.com/X1AOX1A/Word2World) |
-| **CWM: An Open-Weights LLM for Research on Code Generation with World Models** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2510.02387) | [Code](https://github.com/facebookresearch/cwm) |
-| **Agent Learning via Early Experience** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2510.08558) | - |
-| **RLVR-World: Training World Models with Reinforcement Learning** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2505.13934) | [Code](https://github.com/thuml/RLVR-World) |
-| **WebWorld: A Large-Scale World Model for Web Agent Training** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.14721) | - |
-| **Reinforcement World Model Learning for LLM-based Agents** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.05842) | - |
-| **Self-Improving World Modelling with Latent Actions (SWIRL)** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.06130) | [Code](https://github.com/yfqiu-nlp/swirl) |
-| **Beyond State Consistency: Behavior Consistency in Text-Based World Models** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2604.13824) | [Code](https://github.com/Ricardo-H/behr-wm) |
-| **Computer-Using World Model** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.17365) | - |
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Agent Learning via Early Experience](https://arxiv.org/abs/2510.08558) | 2026 | ICML 2026 |  |
+| [Beyond State Consistency: Behavior Consistency in Text-Based World Models](https://arxiv.org/abs/2604.13824) | 2026 | [EMNLP 2026](https://aclanthology.org/2026.emnlp-main.233/) | [Code](https://github.com/Ricardo-H/behr-wm) |
+| [Computer-Using World Model](https://arxiv.org/abs/2602.17365) | 2026 | arXiv |  |
+| [DynaWeb: Model-Based Reinforcement Learning of Web Agents](https://arxiv.org/abs/2601.22149) | 2026 | [EMNLP 2026](https://aclanthology.org/2026.emnlp-main.2404/) |  |
+| [From Word to World: Can Large Language Models be Implicit Text-based World Models?](https://arxiv.org/abs/2512.18832) | 2026 | [ACL 2026](https://aclanthology.org/2026.acl-long.366/) | [Code](https://github.com/X1AOX1A/Word2World) |
+| [Reinforcement World Model Learning for LLM-based Agents](https://arxiv.org/abs/2602.05842) | 2026 | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/152104) |  |
+| [Self-Improving World Modelling with Latent Actions (SWIRL)](https://arxiv.org/abs/2602.06130) | 2026 | arXiv | [Code](https://github.com/yfqiu-nlp/swirl) |
+| [WebWorld: A Large-Scale World Model for Web Agent Training](https://arxiv.org/abs/2602.14721) | 2026 | ICML 2026 |  |
+| [Why Do LLM Agents Fail in Exploring New Environments? A World-Modeling Perspective (SPA)](https://arxiv.org/abs/2510.15047) | 2026 | [Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.1023/) | [Code](https://github.com/shiqichen17/SPA) |
+| [CWM: An Open-Weights LLM for Research on Code Generation with World Models](https://arxiv.org/abs/2510.02387) | 2025 | arXiv | [Code](https://github.com/facebookresearch/cwm) |
+| [Making Large Language Models into World Models with Precondition and Effect Knowledge](https://aclanthology.org/2025.coling-main.503/) | 2025 | COLING 2025 |  |
+| [RLVR-World: Training World Models with Reinforcement Learning](https://arxiv.org/abs/2505.13934) | 2025 | NeurIPS 2025 | [Code](https://github.com/thuml/RLVR-World) |
 
 ### 3.2 Prompt-Based Construction
 
-Turning a frozen LLM into a world model through in-context exemplars, retrieval, or self-evolving memory — without parameter updates.
+Use instructions, demonstrations, or retrieved experience to predict what happens next.
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Large Language Models as Commonsense Knowledge for Large-Scale Task Planning (LLM-MCTS)** | 2023 | NeurIPS 2023 | [Paper](https://arxiv.org/abs/2305.14078) | [Code](https://github.com/1989Ryan/llm-mcts) |
-| **TRAD: Enhancing LLM Agents with Step-Wise Thought Retrieval and Aligned Decision** | 2024 | SIGIR 2024 | [Paper](https://arxiv.org/abs/2403.06221) | [Code](https://github.com/skyriver-2000/TRAD-Official) |
-| **Is Your LLM Secretly a World Model of the Internet? Model-Based Planning for Web Agents (WebDreamer)** | 2025 | TMLR | [Paper](https://arxiv.org/abs/2411.06559) | [Code](https://github.com/osu-nlp-group/webdreamer) |
-| **Evo-Memory: Benchmarking LLM Agent Test-time Learning with Self-Evolving Memory** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2511.20857) | - |
-| **R-WoM: Retrieval-augmented World Model For Computer-use Agents** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2510.11892) | - |
-| **Aligning Agentic World Models via Knowledgeable Experience Learning (WorldMind)** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2601.13247) | [Code](https://github.com/zjunlp/WorldMind) |
-| **Steve-Evolving: Open-World Embodied Self-Evolution via Fine-Grained Diagnosis and Dual-Track Knowledge Distillation** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2603.13131) | [Code](https://github.com/xzw-ustc/Steve-Evolving) |
-| **Test-Time Adaptation for LLM Agents via Environment Interaction** | 2026 | ICLR 2026 | [Paper](https://arxiv.org/abs/2511.04847) | [Code](https://github.com/r2llab/GTTA) |
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Agentic Episodic Control](https://aclanthology.org/2026.findings-acl.654/) | 2026 | Findings of ACL 2026 | [Code](https://github.com/Xidong-Yang/Agentic_Episodic_Control) |
+| [Aligning Agentic World Models via Knowledgeable Experience Learning (WorldMind)](https://arxiv.org/abs/2601.13247) | 2026 | [Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.668/) | [Code](https://github.com/zjunlp/WorldMind) |
+| [MineEvolve: Self-Evolution with Accumulated Knowledge for Long-Horizon Embodied Minecraft Agents](https://arxiv.org/abs/2603.13131) | 2026 | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/155208) | [Code](https://github.com/xzw-ustc/MC-MineEvolve) |
+| [R-WoM: Retrieval-augmented World Model For Computer-use Agents](https://arxiv.org/abs/2510.11892) | 2026 | ICLR 2026 |  |
+| [Test-Time Adaptation for LLM Agents via Environment Interaction](https://arxiv.org/abs/2511.04847) | 2026 | ICLR 2026 | [Code](https://github.com/r2llab/GTTA) |
+| [Evo-Memory: Benchmarking LLM Agent Test-time Learning with Self-Evolving Memory](https://arxiv.org/abs/2511.20857) | 2025 | arXiv |  |
+| [Is Your LLM Secretly a World Model of the Internet? Model-Based Planning for Web Agents (WebDreamer)](https://arxiv.org/abs/2411.06559) | 2025 | TMLR | [Code](https://github.com/osu-nlp-group/webdreamer) |
+| [MINDSTORES: Memory-Informed Neural Decision Synthesis for Task-Oriented Reinforcement in Embodied Systems](https://arxiv.org/abs/2501.19318) | 2025 | ICLR 2025 |  |
+| [World Model Implanting for Test-Time Adaptation of Embodied Agents](https://proceedings.mlr.press/v267/yoo25a.html) | 2025 | ICML 2025 | [Code](https://github.com/mjyoo2/WorMI) |
+| [TRAD: Enhancing LLM Agents with Step-Wise Thought Retrieval and Aligned Decision](https://arxiv.org/abs/2403.06221) | 2024 | SIGIR 2024 | [Code](https://github.com/skyriver-2000/TRAD-Official) |
+| [Knowledge-enhanced Agents for Interactive Text Games](https://arxiv.org/abs/2305.05091) | 2023 | K-CAP 2023 |  |
+| [Large Language Models as Commonsense Knowledge for Large-Scale Task Planning (LLM-MCTS)](https://arxiv.org/abs/2305.14078) | 2023 | NeurIPS 2023 | [Code](https://github.com/1989Ryan/llm-mcts) |
 
-### 3.3 Programmatic Construction (Code as World Model)
+### 3.3 Programmatic Construction
 
-Prompting an LLM to emit PDDL, Python, HTML, or DSL programs that an executor runs as the world model; and scaling up environment synthesis.
+Represent environment dynamics as executable programs, rules, or symbolic state transitions.
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Code World Models for General Game Playing** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2510.04542) | - |
-| **Towards General Agentic Intelligence via Environment Scaling (AgentScaler)** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2509.13311) | - |
-| **Web World Models** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2512.23676) | [Code](https://github.com/Princeton-AI2-Lab/Web-World-Models) |
-| **Code2World: A GUI World Model via Renderable Code Generation** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.09856) | [Code](https://github.com/AMAP-ML/Code2World) |
-| **SWE-World: Building Software Engineering Agents in Docker-Free Environments** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.03419) | [Code](https://github.com/RUCAIBox/SWE-World) |
-| **AutoWebWorld: Synthesizing Infinite Verifiable Web Environments via Finite State Machines** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.14296) | [Code](https://github.com/Evanwu1125/AutoWebWorld) |
-| **CLI-Gym: Scalable CLI Task Generation via Agentic Environment Inversion** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.10999) | [Code](https://github.com/LiberCoders/CLI-Gym) |
-| **Agent World Model: Infinity Synthetic Environments for Agentic Reinforcement Learning** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.10090) | [Code](https://github.com/Snowflake-Labs/agent-world-model) |
-| **EnvScaler: Scaling Tool-Interactive Environments for LLM Agent via Programmatic Synthesis** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2601.05808) | [Code](https://github.com/RUC-NLPIR/EnvScaler) |
-| **ScaleEnv: Scaling Environment Synthesis from Scratch for Generalist Interactive Tool-Use Agent Training** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.06820) | - |
-| **daVinci-Env: Open SWE Environment Synthesis at Scale** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2603.13023) | [Code](https://github.com/GAIR-NLP/OpenSWE) |
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Agent World Model: Infinity Synthetic Environments for Agentic Reinforcement Learning](https://arxiv.org/abs/2602.10090) | 2026 | ICML 2026 | [Code](https://github.com/Snowflake-Labs/agent-world-model) |
+| [Agent2World: Learning to Generate Symbolic World Models via Adaptive Multi-Agent Feedback](https://arxiv.org/abs/2512.22336) | 2026 | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/155447) | [Code](https://github.com/DeepExperience/agent2world) |
+| [AutoWebWorld: Synthesizing Infinite Verifiable Web Environments via Finite State Machines](https://arxiv.org/abs/2602.14296) | 2026 | [ICML 2026](https://proceedings.mlr.press/v306/wu26ar.html) | [Code](https://github.com/Evanwu1125/AutoWebWorld) |
+| [CLI-Gym: Scalable CLI Task Generation via Agentic Environment Inversion](https://arxiv.org/abs/2602.10999) | 2026 | arXiv | [Code](https://github.com/LiberCoders/CLI-Gym) |
+| [Code World Models for General Game Playing](https://arxiv.org/abs/2510.04542) | 2026 | ICLR 2026 |  |
+| [Code2World: A GUI World Model via Renderable Code Generation](https://arxiv.org/abs/2602.09856) | 2026 | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/151489) | [Code](https://github.com/AMAP-ML/Code2World) |
+| [daVinci-Env: Open SWE Environment Synthesis at Scale](https://arxiv.org/abs/2603.13023) | 2026 | arXiv | [Code](https://github.com/GAIR-NLP/OpenSWE) |
+| [EnvScaler: Scaling Tool-Interactive Environments for LLM Agent via Programmatic Synthesis](https://arxiv.org/abs/2601.05808) | 2026 | [Findings of ACL 2026](https://aclanthology.org/2026.findings-acl.407/) | [Code](https://github.com/RUC-NLPIR/EnvScaler) |
+| [Game-RL: Synthesizing Multimodal Verifiable Game Data to Boost VLMs' General Reasoning](https://arxiv.org/abs/2505.13886) | 2026 | ICLR 2026 | [Code](https://github.com/tongjingqi/Game-RL) |
+| [One Life to Learn: Inferring Symbolic World Models for Stochastic Environments from Unguided Exploration](https://proceedings.iclr.cc/paper_files/paper/2026/file/a24d08f2eecc6c96f4a0ad37a74ddeca-Paper-Conference.pdf) | 2026 | ICLR 2026 |  |
+| [PatchWorld: Gradient-Free Optimization of Executable World Models for Agent Environments](https://arxiv.org/abs/2605.30880) | 2026 | arXiv | [Code](https://github.com/HKBU-KnowComp/PatchWorld) |
+| [RLVE: Scaling Up Reinforcement Learning for Language Models with Adaptive Verifiable Environments](https://arxiv.org/abs/2511.07317) | 2026 | ICML 2026 | [Code](https://github.com/Zhiyuan-Zeng/RLVE) |
+| [ScaleEnv: Scaling Environment Synthesis from Scratch for Generalist Interactive Tool-Use Agent Training](https://arxiv.org/abs/2602.06820) | 2026 | ICML 2026 |  |
+| [SWE-World: Building Software Engineering Agents in Docker-Free Environments](https://arxiv.org/abs/2602.03419) | 2026 | [Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.1937/) | [Code](https://github.com/RUCAIBox/SWE-World) |
+| [Towards General Agentic Intelligence via Environment Scaling (AgentScaler)](https://arxiv.org/abs/2509.13311) | 2026 | Findings of ACL 2026 |  |
+| [Web World Models](https://arxiv.org/abs/2512.23676) | 2025 | arXiv | [Code](https://github.com/Princeton-AI2-Lab/Web-World-Models) |
 
----
+## 4. Training-Time World Models
 
-## 🎓 4. Training-Time World Models
-
-How world models support agents at training time: by internalizing dynamics into agent parameters, by serving as training environments, or by simulating users.
-
-<p align="center">
-  <img src="assets/training-loops-v3.png" width="90%" alt="Three training-time world-model paradigms">
-</p>
+![Internalizing dynamics, training in simulated environments, and simulating users](assets/training-loops-v3.png)
 
 ### 4.1 Internalizing World Models into Agent Parameters
 
-Folding world-model predictions into the agent's own weights, as a warm-start or within the reasoning trace.
+Train an agent to predict outcomes as part of its own reasoning.
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Internalizing World Models via Self-Play Finetuning for Agentic RL (SPA)** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2510.15047) | [Code](https://github.com/shiqichen17/SPA) |
-| **Agent Learning via Early Experience** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2510.08558) | - |
-| **Dyna-Think: Synergizing Reasoning, Acting, and World Model Simulation in AI Agents** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2506.00320) | - |
-| **Reinforcement World Model Learning for LLM-based Agents** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.05842) | - |
-| **Dyna-Mind: Learning to Simulate from Experience for Better AI Agents** | 2026 | ICLR 2026 | [Paper](https://arxiv.org/abs/2510.09577) | - |
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Agent Learning via Early Experience](https://arxiv.org/abs/2510.08558) | 2026 | ICML 2026 |  |
+| [Dyna-Mind: Learning to Simulate from Experience for Better AI Agents](https://arxiv.org/abs/2510.09577) | 2026 | ICLR 2026 |  |
+| [Dyna-Think: Synergizing Reasoning, Acting, and World Model Simulation in AI Agents](https://arxiv.org/abs/2506.00320) | 2026 | [ICLR 2026 Workshop on World Models](https://openreview.net/forum?id=aTizqTM3xE) |  |
+| [Reinforcement World Model Learning for LLM-based Agents](https://arxiv.org/abs/2602.05842) | 2026 | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/152104) |  |
+| [Why Do LLM Agents Fail in Exploring New Environments? A World-Modeling Perspective (SPA)](https://arxiv.org/abs/2510.15047) | 2026 | [Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.1023/) | [Code](https://github.com/shiqichen17/SPA) |
 
 ### 4.2 World Models as Training Environments
 
-Using a world model to synthesize trajectories offline, serve as an online RL environment, or co-evolve with the agent.
+Generate experience or policy feedback by interacting with a simulated environment.
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **WebSynthesis: World-Model-Guided MCTS for Efficient WebUI-Trajectory Synthesis** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2507.04370) | - |
-| **Simulating Environments with Reasoning Models for Agent Training (Simia)** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2511.01824) | - |
-| **Towards General Agentic Intelligence via Environment Scaling (AgentScaler)** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2509.13311) | - |
-| **SPICE: Self-Play In Corpus Environments Improves Reasoning** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2510.24684) | - |
-| **WebEvolver: Enhancing Web Agent Self-Improvement with Co-evolving World Model** | 2025 | EMNLP 2025 | [Paper](https://arxiv.org/abs/2504.21024) | [Code](https://github.com/Tencent/SelfEvolvingAgent) |
-| **Scaling Agent Learning via Experience Synthesis (DreamGym)** | 2026 | ICLR 2026 | [Paper](https://arxiv.org/abs/2511.03773) | - |
-| **DeepAgent: A General Reasoning Agent with Scalable Toolsets** | 2026 | WWW 2026 | [Paper](https://arxiv.org/abs/2510.21618) | [Code](https://github.com/RUC-NLPIR/DeepAgent) |
-| **DynaWeb: Model-Based Reinforcement Learning of Web Agents** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2601.22149) | - |
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [DeepAgent: A General Reasoning Agent with Scalable Toolsets](https://arxiv.org/abs/2510.21618) | 2026 | WWW 2026 | [Code](https://github.com/RUC-NLPIR/DeepAgent) |
+| [DynaWeb: Model-Based Reinforcement Learning of Web Agents](https://arxiv.org/abs/2601.22149) | 2026 | [EMNLP 2026](https://aclanthology.org/2026.emnlp-main.2404/) |  |
+| [From Word to World: Can Large Language Models be Implicit Text-based World Models?](https://arxiv.org/abs/2512.18832) | 2026 | [ACL 2026](https://aclanthology.org/2026.acl-long.366/) | [Code](https://github.com/X1AOX1A/Word2World) |
+| [Scaling Agent Learning via Experience Synthesis (DreamGym)](https://arxiv.org/abs/2511.03773) | 2026 | ICLR 2026 |  |
+| [Towards General Agentic Intelligence via Environment Scaling (AgentScaler)](https://arxiv.org/abs/2509.13311) | 2026 | Findings of ACL 2026 |  |
+| [WebSynthesis: World Model-Guided Monte Carlo Tree Search for Efficient WebAgent Trajectory Synthesis](https://arxiv.org/abs/2507.04370) | 2026 | ACL 2026 |  |
+| [Simulating Environments with Reasoning Models for Agent Training (Simia)](https://arxiv.org/abs/2511.01824) | 2025 | arXiv |  |
+| [SPICE: Self-Play In Corpus Environments Improves Reasoning](https://arxiv.org/abs/2510.24684) | 2025 | arXiv |  |
+| [WebEvolver: Enhancing Web Agent Self-Improvement with Co-evolving World Model](https://arxiv.org/abs/2504.21024) | 2025 | EMNLP 2025 | [Code](https://github.com/Tencent/SelfEvolvingAgent) |
 
 ### 4.3 User Simulation for Agent Training
 
-Modeling the *human user* as a world model to train multi-turn, proactive, and personalized agents.
+Train conversational agents with simulated users who have goals, preferences, and private information.
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **UserRL: Training Interactive User-Centric Agent via Reinforcement Learning** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2509.19736) | [Code](https://github.com/SalesforceAIResearch/UserRL) |
-| **Training Proactive and Personalized LLM Agents** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2511.02208) | [Code](https://github.com/thunlp/ProactiveAgent) |
-| **Echo-N1: Affective RL Frontier** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2512.00344) | - |
-| **HER: Human-like Reasoning and Reinforcement Learning for LLM Role-playing** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2601.21459) | [Code](https://github.com/cydu24/HER) |
-| **HumanLM: Simulating Users with State Alignment Beats Response Imitation** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2603.03303) | - |
-| **Flipping the Dialogue: Training and Evaluating User Language Models (UserLM)** | 2026 | ICLR 2026 | [Paper](https://arxiv.org/abs/2510.06552) | - |
-| **Learning Personalized Agents from Human Feedback (PAHF)** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.16173) | - |
-| **Cold-Start Personalization via Training-Free Priors from Structured World Models (Pep)** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.15012) | - |
-| **OpenClaw-RL: Train Any Agent Simply by Talking** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2603.10165) | [Code](https://github.com/Gen-Verse/OpenClaw-RL) |
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Cold-Start Personalization via Training-Free Priors from Structured World Models (Pep)](https://arxiv.org/abs/2602.15012) | 2026 | ICLR 2026 Workshop |  |
+| [Flipping the Dialogue: Training and Evaluating User Language Models (UserLM)](https://arxiv.org/abs/2510.06552) | 2026 | ICLR 2026 |  |
+| [HER: Human-like Reasoning and Reinforcement Learning for LLM Role-playing](https://arxiv.org/abs/2601.21459) | 2026 | Findings of ACL 2026 | [Code](https://github.com/cydu24/HER) |
+| [HumanLM: Simulating Users with State Alignment Beats Response Imitation](https://arxiv.org/abs/2603.03303) | 2026 | [ICML 2026](https://proceedings.mlr.press/v306/wu26k.html) |  |
+| [Learning Personalized Agents from Human Feedback (PAHF)](https://arxiv.org/abs/2602.16173) | 2026 | arXiv |  |
+| [OpenClaw-RL: Train Any Agent Simply by Talking](https://arxiv.org/abs/2603.10165) | 2026 | arXiv | [Code](https://github.com/Gen-Verse/OpenClaw-RL) |
+| [Training Proactive and Personalized LLM Agents](https://arxiv.org/abs/2511.02208) | 2026 | [COLM 2026](https://openreview.net/forum?id=jzp29vOA6c) | [Code](https://github.com/thunlp/ProactiveAgent) |
+| [Echo-N1: Affective RL Frontier](https://arxiv.org/abs/2512.00344) | 2025 | arXiv |  |
+| [UserRL: Training Interactive User-Centric Agent via Reinforcement Learning](https://arxiv.org/abs/2509.19736) | 2025 | arXiv | [Code](https://github.com/SalesforceAIResearch/UserRL) |
 
----
+## 5. Inference-Time World Models
 
-## 🔮 5. Inference-Time World Models
+![Lookahead, tree search, and verification](assets/inference-pipeline-v3.png)
 
-How world models guide agents at inference time, as a simulator for lookahead/search or as a verifier of proposed actions.
+### 5.1 Shallow Lookahead
 
-<p align="center">
-  <img src="assets/inference-pipeline-v3.png" width="90%" alt="Inference-time roles of a text world model">
-</p>
+Simulate a small number of steps to compare candidate actions.
 
-### 5.1 World Model as Simulator: Shallow Lookahead
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Dyna-Think: Synergizing Reasoning, Acting, and World Model Simulation in AI Agents](https://arxiv.org/abs/2506.00320) | 2026 | [ICLR 2026 Workshop on World Models](https://openreview.net/forum?id=aTizqTM3xE) |  |
+| [Model-Based Imaginative Planning for Embodied Agents (IMPLEMENT)](https://aclanthology.org/2026.acl-long.827/) | 2026 | ACL 2026 |  |
+| [When and How Much to Imagine: Adaptive Test-Time Scaling with World Models for Visual Spatial Reasoning (AVIC)](https://arxiv.org/abs/2602.08236) | 2026 | [NeurIPS 2026](https://neurips.cc/virtual/2026/loc/atlanta/poster/155803) |  |
+| [Is Your LLM Secretly a World Model of the Internet? Model-Based Planning for Web Agents (WebDreamer)](https://arxiv.org/abs/2411.06559) | 2025 | TMLR | [Code](https://github.com/osu-nlp-group/webdreamer) |
+| [SimuRA: A World-Model-Driven Simulative Reasoning Architecture for General Goal-Oriented Agents](https://arxiv.org/abs/2507.23773) | 2025 | arXiv |  |
+| [WALL-E: World Alignment by NeuroSymbolic Learning improves World Model-based LLM Agents](https://arxiv.org/abs/2504.15785) | 2025 | NeurIPS 2025 | [Code](https://github.com/elated-sawyer/WALL-E) |
+| [Web Agents with World Models: Learning and Leveraging Environment Dynamics in Web Navigation (WMA)](https://arxiv.org/abs/2410.13232) | 2025 | ICLR 2025 |  |
 
-Imagining the immediate consequence of each candidate action and picking the best.
+### 5.2 Deep Tree Search
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Web Agents with World Models: Learning and Leveraging Environment Dynamics in Web Navigation (WMA)** | 2025 | ICLR 2025 | [Paper](https://arxiv.org/abs/2410.13232) | - |
-| **Is Your LLM Secretly a World Model of the Internet? Model-Based Planning for Web Agents (WebDreamer)** | 2025 | TMLR | [Paper](https://arxiv.org/abs/2411.06559) | [Code](https://github.com/osu-nlp-group/webdreamer) |
-| **SimuRA: A World-Model-Driven Simulative Reasoning Architecture for General Goal-Oriented Agents** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2507.23773) | - |
-| **WALL-E: World Alignment by NeuroSymbolic Learning improves World Model-based LLM Agents** | 2025 | NeurIPS 2025 | [Paper](https://arxiv.org/abs/2504.15785) | [Code](https://github.com/elated-sawyer/WALL-E) |
+Explore alternative action sequences and use predicted outcomes to guide search.
 
-### 5.2 World Model as Simulator: Deep Tree Search
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Code World Models for General Game Playing](https://arxiv.org/abs/2510.04542) | 2026 | ICLR 2026 |  |
+| [Fact-Augmented Lookahead Planning for LLM Agents (LWM-Planner)](https://arxiv.org/abs/2506.09171) | 2026 | [AISTATS 2026](https://proceedings.mlr.press/v300/holt26a.html) |  |
+| [Synthesizing World Models for Bilevel Planning (TheoryCoder)](https://arxiv.org/abs/2503.20124) | 2025 | TMLR |  |
+| [Agent Q: Advanced Reasoning and Learning for Autonomous AI Agents](https://arxiv.org/abs/2408.07199) | 2024 | arXiv |  |
+| [Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models (LATS)](https://arxiv.org/abs/2310.04406) | 2024 | ICML 2024 | [Code](https://github.com/lapisrocks/LanguageAgentTreeSearch) |
+| [Large Language Models as Commonsense Knowledge for Large-Scale Task Planning (LLM-MCTS)](https://arxiv.org/abs/2305.14078) | 2023 | NeurIPS 2023 | [Code](https://github.com/1989Ryan/llm-mcts) |
+| [Reasoning with Language Model is Planning with World Model (RAP)](https://aclanthology.org/2023.emnlp-main.507/) | 2023 | EMNLP 2023 | [Code](https://github.com/maitrix-org/llm-reasoners) |
 
-Using the world model as a transition function for multi-step rollouts and search (e.g., MCTS).
+### 5.3 World Models as Verifiers
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Large Language Models as Commonsense Knowledge for Large-Scale Task Planning (LLM-MCTS)** | 2023 | NeurIPS 2023 | [Paper](https://arxiv.org/abs/2305.14078) | [Code](https://github.com/1989Ryan/llm-mcts) |
-| **Reasoning with Language Model is Planning with World Model (RAP)** | 2023 | EMNLP 2023 | [Paper](https://aclanthology.org/2023.emnlp-main.507/) | [Code](https://github.com/maitrix-org/llm-reasoners) |
-| **Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models (LATS)** | 2024 | ICML 2024 | [Paper](https://arxiv.org/abs/2310.04406) | [Code](https://github.com/lapisrocks/LanguageAgentTreeSearch) |
-| **Agent Q: Advanced Reasoning and Learning for Autonomous AI Agents** | 2024 | arXiv | [Paper](https://arxiv.org/abs/2408.07199) | - |
-| **Improving LLM Agent Planning with In-Context Learning via Atomic Fact Augmentation and Lookahead Search** | 2025 | ICML 2025 Workshop | [Paper](https://arxiv.org/abs/2506.09171) | - |
-| **Code World Models for General Game Playing** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2510.04542) | - |
-| **Synthesizing World Models for Bilevel Planning (TheoryCoder)** | 2025 | TMLR | [Paper](https://arxiv.org/abs/2503.20124) | - |
+Check a proposed action and revise it before execution.
 
-### 5.3 World Model as Verifier
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Budget-Constrained Agentic Large Language Models: Intention-Based Planning for Costly Tool Use (INTENT)](https://arxiv.org/abs/2602.11541) | 2026 | arXiv |  |
+| [Can We Predict Before Executing Machine Learning Agents? (FOREAGENT)](https://arxiv.org/abs/2601.05930) | 2026 | ACL 2026 | [Code](https://github.com/zjunlp/predict-before-execute) |
+| [Computer-Using World Model](https://arxiv.org/abs/2602.17365) | 2026 | arXiv |  |
+| [From Word to World: Can Large Language Models be Implicit Text-based World Models?](https://arxiv.org/abs/2512.18832) | 2026 | [ACL 2026](https://aclanthology.org/2026.acl-long.366/) | [Code](https://github.com/X1AOX1A/Word2World) |
+| [Gecko: A Simulation Environment with Stateful Feedback for Refining Agent Tool Calls](https://proceedings.mlr.press/v306/zhang26cv.html) | 2026 | ICML 2026 | [Code](https://github.com/camel-ai/gecko) |
+| [SWE-World: Building Software Engineering Agents in Docker-Free Environments](https://arxiv.org/abs/2602.03419) | 2026 | [Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.1937/) | [Code](https://github.com/RUCAIBox/SWE-World) |
+| [World-Model-Augmented Web Agents with Action Correction (WAC)](https://arxiv.org/abs/2602.15384) | 2026 | arXiv |  |
 
-The world model predicts the consequence of a proposed action, and a judge accepts it or sends it back for revision.
+## 6. Evaluation
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **From Word to World: Can Large Language Models be Implicit Text-based World Models?** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2512.18832) | [Code](https://github.com/X1AOX1A/Word2World) |
-| **SWE-World: Building Software Engineering Agents in Docker-Free Environments** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.03419) | [Code](https://github.com/RUCAIBox/SWE-World) |
-| **Computer-Using World Model** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.17365) | - |
-| **Can We Predict Before Executing Machine Learning Agents? (FOREAGENT)** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2601.05930) | [Code](https://github.com/zjunlp/predict-before-execute) |
-| **Budget-Constrained Agentic Large Language Models: Intention-Based Planning for Costly Tool Use (INTENT)** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.11541) | - |
-| **World-Model-Augmented Web Agents with Action Correction (WAC)** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2602.15384) | - |
+![Prediction accuracy, downstream utility, and simulated evaluation environments](assets/evaluation-pipeline-v2.png)
 
----
+### 6.1 Evaluating World Models
 
-## 📊 6. Evaluation
+Measure prediction fidelity, behavioral consistency, and the effect of simulation errors on agent performance.
 
-How text world models are evaluated — both the fidelity of the world model itself and its use as an evaluation environment for agents.
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [Beyond State Consistency: Behavior Consistency in Text-Based World Models](https://arxiv.org/abs/2604.13824) | 2026 | [EMNLP 2026](https://aclanthology.org/2026.emnlp-main.233/) | [Code](https://github.com/Ricardo-H/behr-wm) |
+| [Current Agents Fail to Leverage World Model as Tool for Foresight](https://aclanthology.org/2026.acl-long.623/) | 2026 | ACL 2026 |  |
+| [ENACT: Evaluating Embodied Cognition with World Modeling of Egocentric Interaction](https://arxiv.org/abs/2511.20937) | 2026 | ICLR 2026 | [Code](https://github.com/mll-lab-nu/ENACT) |
+| [From Word to World: Can Large Language Models be Implicit Text-based World Models?](https://arxiv.org/abs/2512.18832) | 2026 | [ACL 2026](https://aclanthology.org/2026.acl-long.366/) | [Code](https://github.com/X1AOX1A/Word2World) |
+| [LLM-Based World Models Can Make Decisions Solely, But Rigorous Evaluations are Needed](https://arxiv.org/abs/2411.08794) | 2026 | TMLR | [Code](https://github.com/joannacyang/WorldModel_TMLR) |
+| [What Do LLM Agents Know About Their World? Task2Quiz: A Paradigm for Studying Environment Understanding](https://arxiv.org/abs/2601.09503) | 2026 | arXiv | [Code](https://github.com/ALEX-nlp/Task2Quiz) |
+| [Text2World: Benchmarking Large Language Models for Symbolic World Model Generation](https://arxiv.org/abs/2502.13092) | 2025 | Findings of ACL 2025 | [Code](https://github.com/Aaron617/text2world) |
+| [The Safety Challenge of World Models for Embodied AI Agents: A Review](https://arxiv.org/abs/2510.05865) | 2025 | arXiv |  |
+| [WorldPrediction: A Benchmark for High-level World Modeling and Long-horizon Procedural Planning](https://arxiv.org/abs/2506.04363) | 2025 | ICML 2025 Workshop | [Code](https://github.com/facebookresearch/WorldPrediction) |
+| [Can Language Models Serve as Text-Based World Simulators? (ByteSized32)](https://arxiv.org/abs/2406.06485) | 2024 | ACL 2024 | [Code](https://github.com/cognitiveailab/GPT-simulator) |
 
-<p align="center">
-  <img src="assets/evaluation-pipeline-v2.png" width="85%" alt="Three evaluation paradigms for text world models">
-</p>
+### 6.2 World Models as Evaluation Environments
 
-### 6.1 Evaluating World Models Themselves
+Use a simulator as a test environment for agents.
 
-Measuring prediction accuracy, consistency, and task-driven utility of the world model.
-
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Can Language Models Serve as Text-Based World Simulators? (ByteSized32)** | 2024 | ACL 2024 | [Paper](https://arxiv.org/abs/2406.06485) | [Code](https://github.com/cognitiveailab/GPT-simulator) |
-| **From Word to World: Can Large Language Models be Implicit Text-based World Models?** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2512.18832) | [Code](https://github.com/X1AOX1A/Word2World) |
-| **WorldPrediction: A Benchmark for High-level World Modeling and Long-horizon Procedural Planning** | 2025 | ICML 2025 Workshop | [Paper](https://arxiv.org/abs/2506.04363) | [Code](https://github.com/facebookresearch/WorldPrediction) |
-| **Text2World: Benchmarking Large Language Models for Symbolic World Model Generation** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2502.13092) | [Code](https://github.com/Aaron617/text2world) |
-| **The Safety Challenge of World Models for Embodied AI Agents: A Review** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2510.05865) | - |
-| **LLM-Based World Models Can Make Decisions Solely, But Rigorous Evaluations are Needed** | 2026 | TMLR | [Paper](https://arxiv.org/abs/2411.08794) | [Code](https://github.com/joannacyang/WorldModel_TMLR) |
-| **What Do LLM Agents Know About Their World? Task2Quiz: A Paradigm for Studying Environment Understanding** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2601.09503) | [Code](https://github.com/ALEX-nlp/Task2Quiz) |
-| **Beyond State Consistency: Behavior Consistency in Text-Based World Models** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2604.13824) | [Code](https://github.com/Ricardo-H/behr-wm) |
-
-### 6.2 Benchmark Design (WM as Evaluation Environment)
-
-Using world models to construct benchmarks and interactive evaluation environments for agents.
-
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **τ²-Bench: Evaluating Conversational Agents in a Dual-Control Environment** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2506.07982) | [Code](https://github.com/sierra-research/tau2-bench) |
-| **MobileWorldBench: Towards Semantic World Modeling For Mobile Agents** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2512.14014) | [Code](https://github.com/jacklishufan/MobileWorld) |
-| **AutoEnv: Automated Environments for Measuring Cross-Environment Agent Learning** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2511.19304) | [Code](https://github.com/FoundationAgents/AutoEnv) |
-| **LLMs as World Models: Data-Driven and Human-Centered Pre-Event Simulation for Disaster Impact Assessment** | 2025 | EMNLP 2025 | [Paper](https://aclanthology.org/2025.emnlp-main.153/) | - |
-| **RECODE-H: A Benchmark for Research Code Development with Interactive Human Feedback** | 2026 | ICLR 2026 | [Paper](https://arxiv.org/abs/2510.06186) | [Code](https://github.com/ChunyuMiao98/RECODE) |
-| **LifeSim: Long-Horizon User Life Simulator for Personalized Assistant Evaluation** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2603.12152) | [Code](https://github.com/dfy37/lifesim) |
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [LifeSim: Long-Horizon User Life Simulator for Personalized Assistant Evaluation](https://arxiv.org/abs/2603.12152) | 2026 | Findings of ACL 2026 | [Code](https://github.com/dfy37/lifesim) |
+| [MobileWorldBench: Towards Semantic World Modeling For Mobile Agents](https://arxiv.org/abs/2512.14014) | 2026 | [EMNLP 2026](https://aclanthology.org/2026.emnlp-main.2401/) | [Code](https://github.com/jacklishufan/MobileWorld) |
+| [RECODE-H: A Benchmark for Research Code Development with Interactive Human Feedback](https://arxiv.org/abs/2510.06186) | 2026 | ICLR 2026 | [Code](https://github.com/ChunyuMiao98/RECODE) |
+| [World of Workflows: A Benchmark for Bringing World Models to Enterprise Systems](https://arxiv.org/abs/2601.22130) | 2026 | arXiv | [Code](https://github.com/Skyfall-Research/world-of-workflows) |
+| [τ²-Bench: Evaluating Conversational Agents in a Dual-Control Environment](https://arxiv.org/abs/2506.07982) | 2026 | [ICML 2026](https://proceedings.mlr.press/v306/barres26a.html) | [Code](https://github.com/sierra-research/tau2-bench) |
+| [AutoEnv: Automated Environments for Measuring Cross-Environment Agent Learning](https://arxiv.org/abs/2511.19304) | 2025 | arXiv | [Code](https://github.com/FoundationAgents/AutoEnv) |
+| [Faithful Simulation of User-Agent-Environment Interactions for Scalable LLM Agent Evaluation (FUSE)](https://openreview.net/forum?id=Dg1IcqsRgt) | 2025 | Workshop on Scaling Environments for Agents | [Code](https://github.com/akudrinsky/faithful_simulation) |
+| [LLMs as World Models: Data-Driven and Human-Centered Pre-Event Simulation for Disaster Impact Assessment](https://aclanthology.org/2025.emnlp-main.153/) | 2025 | EMNLP 2025 |  |
+| [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045) | 2025 | ICLR 2025 | [Code](https://github.com/sierra-research/tau-bench) |
 
 ### 6.3 Simulator Validity
 
-Studying how faithfully a world-model simulator reflects the real environment or real users.
+Check whether conclusions from simulated evaluations hold for real users and environments.
 
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Large Emotional World Model** | 2025 | arXiv | [Paper](https://arxiv.org/abs/2512.24149) | - |
-| **IDRBench: Interactive Deep Research Benchmark** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2601.06676) | - |
-| **Interactive Benchmarks** | 2026 | arXiv | [Paper](https://arxiv.org/abs/2603.04737) | [Code](https://github.com/interactivebench/interactivebench) |
+| Paper | Year | Venue | Code |
+| --- | --- | --- | --- |
+| [IDRBench: Benchmarking the Interactive Capabilities of Deep Research Agents](https://arxiv.org/abs/2601.06676) | 2026 | arXiv |  |
+| [Interactive Benchmarks](https://arxiv.org/abs/2603.04737) | 2026 | arXiv | [Code](https://github.com/interactivebench/interactivebench) |
+| [Lost in Simulation: LLM-Simulated Users are Unreliable Proxies for Human Users in Agentic Evaluations](https://arxiv.org/abs/2601.17087) | 2026 | [ACL 2026](https://aclanthology.org/2026.acl-long.2192/) |  |
+| [Mind the Sim2Real Gap in User Simulation for Agentic Tasks](https://arxiv.org/abs/2603.11245) | 2026 | COLM 2026 |  |
+| [Large Emotional World Model](https://arxiv.org/abs/2512.24149) | 2025 | arXiv |  |
+| [SimulatorArena: Are User Simulators Reliable Proxies for Multi-Turn Evaluation of AI Assistants?](https://aclanthology.org/2025.emnlp-main.1786/) | 2025 | EMNLP 2025 | [Code](https://github.com/microsoft/SimulatorArena) |
 
----
-
-## 📝 Citation
-
-If you find this survey and repository useful for your research, please consider citing:
+## Citation
 
 ```bibtex
-@misc{li2026textworldmodels,
-      title={Bridging the Agent-World Gap: Text World Models for LLM-based Agents},
-      author={Yixia Li and Hongru Wang and Peng Lai and Zhiwen Ruan and He Zhu and Youxin Zhu and Ganlong Zhao and Minda Hu and Yun Chen and Sibei Yang and Peng Li and Jeff Z. Pan and Jia Pan and Guanhua Chen and Yang Liu and Guanbin Li},
-      year={2026},
-      eprint={2606.09032},
-      archivePrefix={arXiv},
-      primaryClass={cs.CL},
-      url={https://arxiv.org/abs/2606.09032},
+@article{li2026textworldmodels,
+  author  = {Li, Yixia and Wang, Hongru and Lai, Peng and Ruan, Zhiwen and
+             Zhu, He and Zhu, Youxin and Zhao, Ganlong and Hu, Minda and
+             Chen, Yun and Yang, Sibei and Li, Peng and Pan, Jeff Z. and
+             Pan, Jia and Chen, Guanhua and Liu, Yang and Li, Guanbin},
+  title   = {Bridging the Agent-World Gap: A Survey of Language World Models for {LLM}-Based Agents},
+  journal = {IEEE Transactions on Systems, Man, and Cybernetics: Systems},
+  year    = {2026},
+  note    = {Early access},
+  doi     = {10.1109/TSMC.2026.3756266},
+  url     = {https://ieeexplore.ieee.org/document/11834708}
 }
 ```
 
----
+## Contributing
 
-## 🙌 Contributing
+[Open an issue](https://github.com/sustech-nlp/awesome-text-world-models/issues/new) or [submit a pull request](https://github.com/sustech-nlp/awesome-text-world-models/compare) with a paper link and a short explanation of what the model predicts given an action. Include the publication venue and code repository when available.
 
-This list is maintained alongside the survey. To add or update an entry:
+Link the title to the paper and the venue to the proceedings. Keep the same title across sections. Use the publication year for published papers and the preprint year otherwise.
 
-```markdown
-| Title | Year | Venue | Paper | Code |
-|-------|------|-------|-------|------|
-| **Paper Title** | 2025 | Conference/Journal Name | [Paper](https://arxiv.org/abs/xxxx.xxxxx) | [Code](https://github .com/username/repo) |
-```
-
-Pull requests and issues are warmly welcomed!
+Contact [liyixia@me.com](mailto:liyixia@me.com).
